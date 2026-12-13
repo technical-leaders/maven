@@ -1,0 +1,33 @@
+name: Lesson checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  boundary:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.10', '3.14']
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run the 14 behavioral tests
+        run: python -m unittest -v test_task_boundary.py
+      - name: Run and export the local demo
+        run: python task_boundary.py --demo --output evidence
+      - name: Verify exported evidence matches the source
+        run: >-
+          python -c "import hashlib,json,pathlib; e=json.loads(pathlib.Path('evidence/events.json').read_text(encoding='utf-8')); assert e['passed'] and len(e['checks']) == 12; assert e['source_sha256'] == hashlib.sha256(pathlib.Path('task_boundary.py').read_bytes()).hexdigest()"
