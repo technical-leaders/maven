@@ -1,7 +1,7 @@
 # Scope an AI Agent for Production
 
-Clone a small meeting-to-task demo, inspect its failure tests, then scope one
-tool action from your own workflow.
+Map an invoice-exception workflow, choose the smallest AI gear for each step,
+and run the local review-task boundary tests. Then scope your own pilot.
 
 You need **Git and Python 3.10+**. No packages, API keys, or paid accounts.
 
@@ -18,7 +18,7 @@ On Windows, use `py -3` instead of `python3`.
 
 Look for **12 passing demo checks** and **14 passing unit tests**:
 
-- Three approved actions create three matching tasks.
+- Three approved invoice-review actions create three matching review tasks.
 - A lost reply and retry return the saved task ID, with no extra task.
 - Unapproved or changed requests are rejected without changing saved tasks.
 - Classified transient failures stop after two attempts.
@@ -41,10 +41,19 @@ is ignored by Git. The report includes the actual source SHA-256 and assertions.
 1. Keep this README open while we walk through the four workflow steps.
 2. At the live demo, run the commands above. If setup gets in the way, follow
    the [recorded run and evidence](https://www.technical-leaders.com/maven-lesson/demo/index.html).
-3. Read the [completed meeting example](examples/meeting-follow-up-step-map.md).
+3. Read the [completed invoice-exception step map](examples/invoice-exception-step-map.md).
+   Check each step’s output, owner, smallest AI gear, and evidence.
 4. Open [templates/tool-contract.md](templates/tool-contract.md) in any text editor.
-   Pick one write action from your own pilot and fill in its permissions,
-   approval fields, failure condition, and expected result.
+   For the 90-second exercise, copy these four prompts to the top of the file
+   and answer only those for one write action from your pilot:
+
+   - The tool may: ___
+   - Approval covers: ___
+   - If ___ happens,
+   - the test must show ___.
+
+   Leave the other fields for later. Review one condition/result pair with
+   the group. You do not need to complete the full template during the lesson.
 
 For the broader workflow, use [templates/step-map.md](templates/step-map.md).
 You do not need to fork, commit, or push during the session. Edit the templates
@@ -70,9 +79,15 @@ valid approval. The templates describe the design, not an authorization input.
 
 ## What this proves
 
-These tests cover a **local SQLite write boundary with fixed inputs**. There is
-no model call, meeting-note extraction, external task-board API, or production
-deployment. No updates, deletes, or messages are implemented.
+These tests cover a **local SQLite write boundary with fixed inputs**. The
+fictional workflow routes invoice exceptions to review tasks. Human approval
+covers creating those tasks only; it does not approve an invoice or a payment.
+The invoice comparisons and proposed actions in the step map are illustrations.
+Fixed arithmetic belongs in code; model interpretation needs its own evaluations.
+
+There is no model call, invoice extraction or reconciliation, external task-board
+API, invoice update, payment, or production deployment. No updates, deletes, or
+messages are implemented.
 
 The example does not implement authenticated approval, expiry or revocation,
 model evaluations, real API rate limits, or production monitoring. One local
@@ -84,7 +99,7 @@ classification, backoff, operational limits, and a recovery path.
 ## Lesson resources
 
 - [Slides](https://www.technical-leaders.com/maven-lesson)
-- [Printable tool contract](https://www.technical-leaders.com/maven-lesson/step-map.html)
+- [One-page workflow step map](https://www.technical-leaders.com/maven-lesson/step-map.html)
 - [Recorded run and source snapshot](https://www.technical-leaders.com/maven-lesson/demo/index.html)
 
 The slides and recorded fallback remain on the website. This repo is the
