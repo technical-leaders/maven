@@ -51,7 +51,8 @@ class TaskBoundaryTests(unittest.TestCase):
             self.assertEqual({k: task[k] for k in asdict(approved)}, asdict(approved))
 
     def test_unapproved_action_cannot_create_any_task(self):
-        request = {**self.request, "action_id": "unapproved-onboarding"}
+        request = {**self.request, "action_id": "inv-1045-review",
+                   "title": "Review INV-1045: missing receipt", "owner": "alex"}
         with self.assertRaises(NoApproval):
             self.store.create_approved_task(request, "new-key")
         self.assertEqual(self.store.list_tasks(), [])
@@ -59,7 +60,7 @@ class TaskBoundaryTests(unittest.TestCase):
     def test_changed_approved_fields_rejected_before_replay(self):
         self.store.create_approved_task(self.request, self.key)
         before = self.store.list_tasks()
-        for field, changed in [("title", "Different work"), ("owner", "alex"),
+        for field, changed in [("title", "Approve INV-1042 for payment"), ("owner", "alex"),
                                ("due_date", "2027-01-01"), ("board", "another-board")]:
             with self.subTest(field=field), self.assertRaises(ApprovalMismatch):
                 self.store.create_approved_task({**self.request, field: changed}, self.key)

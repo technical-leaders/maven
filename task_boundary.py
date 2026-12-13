@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A local, fixture-backed task tool. No model call or external API is used."""
+"""A local invoice-review task tool. No model call, payment or external API is used."""
 
 from __future__ import annotations
 
@@ -24,14 +24,15 @@ class ApprovedAction:
     title: str
     owner: str
     due_date: str
-    board: str = "team-project"
+    board: str = "invoice-review"
 
 
-# Server-owned approval snapshots, not fields the agent may approve for itself.
+# Server-owned approval snapshots for creating review tasks, not approving or paying invoices.
+# The agent may not approve these task fields for itself.
 APPROVED_ACTIONS = (
-    ApprovedAction("meeting-1215-01", "Draft project plan", "sam", "2026-12-18"),
-    ApprovedAction("meeting-1215-02", "Update FAQ", "priya", "2026-12-21"),
-    ApprovedAction("meeting-1215-03", "Review launch checklist", "alex", "2026-12-18"),
+    ApprovedAction("inv-1042-review", "Review INV-1042: $250 mismatch", "sam", "2026-12-18"),
+    ApprovedAction("inv-1043-review", "Review INV-1043: missing PO", "priya", "2026-12-21"),
+    ApprovedAction("inv-1044-review", "Review INV-1044: $200 mismatch", "alex", "2026-12-18"),
 )
 FIELDS = frozenset(ApprovedAction.__dataclass_fields__)
 
@@ -222,7 +223,7 @@ def retry_transient(
 def run_demo() -> dict[str, Any]:
     """Execute real local calls and derive every reported check from their results."""
     evidence: dict[str, Any] = {
-        "scope": "Local SQLite task boundary with fixed approved fixtures; no model or external API",
+        "scope": "Local SQLite invoice-review task boundary with fixed approved fixtures; no model, invoice update, payment or external API",
         "generated_at_utc": now_utc(),
         "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "command": shlex.join([Path(sys.executable).name, *sys.argv]),
@@ -276,9 +277,9 @@ def run_demo() -> dict[str, Any]:
         check("repeat list adds no tasks", len(baseline), 3)
 
         for name, request, key, error_type in [
-            ("Reject an unapproved onboarding action",
-             asdict(ApprovedAction("meeting-1215-04", "Update onboarding guide", "alex", "2026-12-18")),
-             operation_key("meeting-1215-04"), NoApproval),
+            ("Reject an unapproved invoice-review action",
+             asdict(ApprovedAction("inv-1045-review", "Review INV-1045: missing receipt", "alex", "2026-12-18")),
+             operation_key("inv-1045-review"), NoApproval),
             ("Reject changed fields even with a successful operation key",
              {**asdict(APPROVED_ACTIONS[0]), "owner": "alex"},
              operation_key(APPROVED_ACTIONS[0].action_id), ApprovalMismatch),
@@ -312,7 +313,7 @@ def run_demo() -> dict[str, Any]:
 
 
 def render_report(evidence: dict[str, Any]) -> str:
-    lines = ["# Meeting-task boundary: actual local run", "", evidence["scope"], "",
+    lines = ["# Invoice-review task boundary: actual local run", "", evidence["scope"], "",
              f"Command: `{evidence['command']}`", f"Source SHA-256: `{evidence['source_sha256']}`", ""]
     for i, stage in enumerate(evidence["stages"], 1):
         lines += [f"## {i}. {stage['name']}"]

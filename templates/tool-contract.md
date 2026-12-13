@@ -50,8 +50,9 @@ Provider idempotency support or tested reconciliation: ___
 
 **Evidence to retain:** ___
 
-Example: if the reply is lost after task creation, retrying the same request
-must return the saved task ID without creating another task.
+Example: if the reply is lost after creating an invoice-review task, retrying
+the same request must return the saved task ID without creating another task.
+Approval to create that review task does not authorize an invoice update or payment.
 
 | Case to consider | Expected result for your tool |
 | --- | --- |
